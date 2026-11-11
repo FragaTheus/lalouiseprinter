@@ -19,7 +19,7 @@ public class PrintMapper {
         return new ZplGenerateCommand(
                 label.getLot(),
                 label.getValidateDate(),
-                label.getCreatedAt(),
+                label.getValidityStartedAt() != null ? label.getValidityStartedAt() : label.getCreatedAt(),
                 restaurantName,
                 sectorName,
                 productName,

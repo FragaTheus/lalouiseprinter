@@ -12,6 +12,7 @@ import {
 import { AppSummaryCardProps } from "@/shared/components/app/app-summary-card";
 import AppListLayout from "@/shared/components/layouts/app-list-layout";
 import { useUserStore } from "@/store/user-store";
+import { formatValidity } from "../format-validity";
 
 export default function LabelsLotWrapper() {
   const { user } = useUserStore();
@@ -56,7 +57,7 @@ export default function LabelsLotWrapper() {
             children: (
               <span>
                 {label.validateDate
-                  ? new Date(label.validateDate).toLocaleDateString("pt-BR")
+                  ? formatValidity(label.validateDate)
                   : "N/A"}
               </span>
             ),

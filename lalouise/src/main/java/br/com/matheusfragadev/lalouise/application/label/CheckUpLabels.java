@@ -40,12 +40,11 @@ public class CheckUpLabels {
             List<Label> expiredLabels = new ArrayList<>();
 
             for (Label label : labels) {
-                var daysUntilExpiration = ChronoUnit.DAYS.between(now, label.getValidateDate());
-
-                if (daysUntilExpiration <= 0) {
+                var nextStatus = statusAt(label, now);
+                if (nextStatus == Status.EXPIRED) {
                     label.changeStatus(Status.EXPIRED);
                     expiredLabels.add(label);
-                } else if (daysUntilExpiration <= 3) {
+                } else if (nextStatus == Status.EXPIRING) {
                     label.changeStatus(Status.EXPIRING);
                     expiringLabels.add(label);
                 }
@@ -62,6 +61,14 @@ public class CheckUpLabels {
             log.error("Erro ao verificar etiquetas vencidas", e);
             throw e;
         }
+    }
+
+    static Status statusAt(Label label, Instant now) {
+        if (!label.getValidateDate().isAfter(now)) {
+            return Status.EXPIRED;
+        }
+        return !label.getValidateDate().isAfter(now.plus(label.alertWindowHours(), ChronoUnit.HOURS))
+                ? Status.EXPIRING : Status.ACTIVE;
     }
 
     private void sendManagersEmailMessage(UUID restaurantId, List<Label> expiringLabels, List<Label> expiredLabels) {

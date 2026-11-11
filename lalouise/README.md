@@ -123,16 +123,56 @@ br.com.matheusfragadev.lalouise/
 | `Product`    | Produto cadastrado por restaurante com categoria e validade padrão |
 | `Label`      | Etiqueta emitida com lote, datas de fabricação/vencimento e status |
 
-### Validade da categoria Secos
+### Validade e armazenamento
 
-Produtos da categoria `DRY` (Secos) têm validade de 30 dias em temperatura ambiente,
-60 dias refrigerados, 60 dias congelados e 90 dias hipercongelados. A validade é
-calculada na emissão e na geração de etiqueta para uma nova localização; etiquetas
-já registradas e reimpressões comuns mantêm a validade existente. As demais
-categorias continuam utilizando as regras padrão.
+Na emissão, `SHARI` e `SUSHI` têm validade de 8 horas em qualquer armazenamento.
+Os produtos `Shari`, `Sushi` e `Sushi vitrine` são atribuídos às respectivas
+categorias pela migração. As demais categorias mantêm os prazos anteriores:
+`DRY` tem 30, 60, 60 e 90 dias e a regra padrão tem 1, 3, 10 e 30 dias,
+respectivamente, em ambiente, refrigerado, congelado e hipercongelado.
 
-Óleos (`OILS`) utiliza a regra padrão: 1 dia em temperatura ambiente, 3 dias
-refrigerado, 10 dias congelado e 30 dias hipercongelado.
+Uma transferência entre níveis diferentes reinicia a contagem pela regra do
+armazenamento de destino para as demais categorias. Para Shari e Sushi, reinicia
+8 horas apenas ao subir de nível; ao descer, mantém o vencimento. No mesmo nível,
+mantém o vencimento em todas as categorias. Quando o armazenamento anterior é
+desconhecido, como em etiquetas antigas, a primeira transferência mantém o
+vencimento e registra o destino. A reimpressão comum não altera a validade.
+Mesmo que o status ainda não tenha sido atualizado, etiquetas vencidas não podem
+ser reimpressas ou transferidas.
+
+As etiquetas antigas preservam o vencimento armazenado. Não há histórico
+confiável de categoria ou armazenamento anterior. O vencimento é exibido com
+data e hora no fuso de São Paulo. Novas etiquetas registram o instante de
+referência da vigência; para etiquetas legadas esse instante não pode ser
+reconstituído de forma confiável. Ao transferir uma etiqueta antiga sem referência
+registrada, o horário mostrado como fabricação é o da emissão da etiqueta anterior;
+isso não comprova o horário original de preparo.
+
+A varredura de status e envio de alertas ocorrem às 07h, 15h e 23h
+(`America/Sao_Paulo`). Novas etiquetas de Shari e Sushi usam janela de alerta
+de uma hora, as demais e as antigas usam três dias. A varredura pode ocorrer
+depois do vencimento: o alerta da última hora não é garantido e o status pode
+ficar desatualizado por até oito horas. Etiquetas a vencer podem ser incluídas
+novamente nos alertas de cada varredura, como no comportamento anterior.
+
+### Implantação da migração V12
+
+**A V12 atualiza automaticamente as categorias no início da aplicação.** Antes
+de iniciá-la em produção, interrompa todas as instâncias antigas e bloqueie
+emissões, transferências e alterações de produtos: versões anteriores não
+reconhecem as novas categorias. Inventarie os nomes exatos `Shari`, `Sushi` e
+`Sushi vitrine` em todos os restaurantes, incluindo produtos inativos; registre
+por ID as categorias originais e faça backup restaurável do banco. Nomes similares
+não são alterados automaticamente. Teste a migração e a restauração em homologação.
+
+Com as instâncias antigas paradas, instale o backend e a interface compatíveis,
+aplique a migração e confira as contagens e as categorias antes de reabrir as
+operações. Verifique a impressão física, o fuso e a varredura. Não altere
+`validate_date` das etiquetas existentes. Para uma eventual reversão, bloqueie
+novamente as operações e prefira correção à frente: não volte ao backend antigo
+enquanto qualquer produto ou item do catálogo usar `SHARI` ou `SUSHI`. A
+restauração de categorias exige o registro por ID e revisão dos produtos
+criados ou alterados após a migração; não apague etiquetas para fazer rollback.
 
 ### Ciclo de Vida de uma Etiqueta
 

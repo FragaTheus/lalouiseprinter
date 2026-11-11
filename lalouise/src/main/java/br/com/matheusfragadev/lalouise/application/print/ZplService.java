@@ -50,7 +50,7 @@ public class ZplService {
         var product    = sanitize(command.productName(), 30);
         var printedBy  = sanitize(command.printedByName(), 30);
         var lotCode    = sanitize(command.lot().code(), 20);
-        var valDate    = DATE_FMT.format(command.validateDate());
+        var valDate    = DATE_FMT.format(command.validateDate()) + " " + TIME_FMT.format(command.validateDate());
         var fabDate    = DATE_FMT.format(command.createdAt());
         var fabTime    = TIME_FMT.format(command.createdAt());
 
@@ -78,7 +78,7 @@ public class ZplService {
                 String.format("^FO30,160^A0N,21,21^FDLote: %s^FS%n", lotCode) +
 
                 // ── Validade ─────────────────────────────────────────────
-                String.format("^FO30,190^A0N,24,24^FDVal: %s^FS%n", valDate) +
+                String.format("^FO30,190^A0N,20,20^FDVal: %s^FS%n", valDate) +
 
                 // ── Fabricação ───────────────────────────────────────────
                 String.format("^FO30,222^A0N,20,20^FDFab: %s^FS%n", fabDate) +

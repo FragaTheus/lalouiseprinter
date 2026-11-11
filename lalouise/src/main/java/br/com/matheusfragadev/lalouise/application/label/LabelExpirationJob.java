@@ -14,7 +14,7 @@ public class LabelExpirationJob {
     private final RestaurantService restaurantService;
     private final CheckUpLabels checkUpLabels;
 
-    @Scheduled(cron = "0 0 4 * * *")
+    @Scheduled(cron = "0 0 7,15,23 * * *", zone = "America/Sao_Paulo")
     public void checkAllRestaurantLabels(){
         log.info("============== Iniciando verificacao de etiquetas ==============");
 

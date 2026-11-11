@@ -40,7 +40,7 @@ public class MailMessageBuilder {
         var subject = "Alerta! Produtos a vencer";
 
         var expiringText = expiringLabels.isEmpty()
-                ? "\n⏳ PRODUTOS A VENCER: Nenhum produto a vencer nos próximos 3 dias.\n"
+                ? "\n⏳ PRODUTOS A VENCER: Nenhum produto a vencer na janela de alerta.\n"
                 : buildExpiringLabelsText(expiringLabels);
 
         var expiredText = expiredLabels.isEmpty()
@@ -72,7 +72,7 @@ public class MailMessageBuilder {
             if (!data.expiringLabels().isEmpty()) {
                 restaurantDetails.append(buildExpiringLabelsText(data.expiringLabels()));
             } else {
-                restaurantDetails.append("\n⏳ PRODUTOS A VENCER: Nenhum produto a vencer nos próximos 3 dias.\n");
+                restaurantDetails.append("\n⏳ PRODUTOS A VENCER: Nenhum produto a vencer na janela de alerta.\n");
             }
 
             if (!data.expiredLabels().isEmpty()) {
@@ -107,7 +107,7 @@ public class MailMessageBuilder {
 
         return """
                 
-                ⏳ PRODUTOS A VENCER (Nos próximos 3 dias):
+                ⏳ PRODUTOS A VENCER:
                 """ + labelsList + "\n";
     }
 
@@ -124,7 +124,7 @@ public class MailMessageBuilder {
     }
 
     private static String formatDate(Instant instant) {
-        var formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        var formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
                 .withZone(ZoneId.of("America/Sao_Paulo"));
         return formatter.format(instant);
     }

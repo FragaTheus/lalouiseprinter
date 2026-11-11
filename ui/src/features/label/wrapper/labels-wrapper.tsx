@@ -16,6 +16,7 @@ import { useEffect, useRef } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useUserStore } from "@/store/user-store";
+import { formatValidity } from "../format-validity";
 
 export default function LabelsWrapper() {
   const { user } = useUserStore();
@@ -84,7 +85,7 @@ export default function LabelsWrapper() {
             children: (
               <span>
                 {label.validateDate
-                  ? new Date(label.validateDate).toLocaleDateString("pt-BR")
+                  ? formatValidity(label.validateDate)
                   : "N/A"}
               </span>
             ),

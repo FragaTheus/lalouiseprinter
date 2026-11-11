@@ -1,4 +1,5 @@
 import { useFormContext } from "react-hook-form";
+import { CATEGORIES } from "../categories";
 import {
   Select,
   SelectContent,
@@ -7,18 +8,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-
-const CATEGORIES = [
-  { value: "PROTEIN", label: "Proteína" },
-  { value: "SEAFOOD", label: "Fruto do Mar" },
-  { value: "VEGETABLE", label: "Vegetal" },
-  { value: "GRAINS", label: "Grãos" },
-  { value: "PASTA", label: "Massas" },
-  { value: "SEASONINGS", label: "Temperos" },
-  { value: "SAUCES", label: "Molhos" },
-  { value: "OILS", label: "Óleos" },
-  { value: "DRY", label: "Secos" },
-];
 
 interface CategorySelectProps {
   name: string;

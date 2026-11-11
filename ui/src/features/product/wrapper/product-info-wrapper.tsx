@@ -4,6 +4,7 @@ import { useProductInfo } from "../hook/use-product";
 import { useParams } from "next/navigation";
 import ProductInfoLayout from "../layout/product-info-layout";
 import { useUserStore } from "@/store/user-store";
+import { CATEGORIES } from "../categories";
 
 export default function ProductInfoWrapper() {
   const { user } = useUserStore();
@@ -13,24 +14,12 @@ export default function ProductInfoWrapper() {
   }>();
   const { data, isLoading, isError } = useProductInfo(restaurantId, productId);
 
-  const CATEGORY_LABELS: Record<string, string> = {
-    PROTEIN: "Proteína",
-    SEAFOOD: "Frutos do Mar",
-    VEGETABLE: "Vegetais",
-    GRAINS: "Grãos",
-    SEASONINGS: "Temperos",
-    SAUCES: "Molhos",
-    OILS: "Óleos",
-    PASTA: "Massas",
-    DRY: "Secos",
-  };
-
   const items = [
     { label: "Identificador:", children: data?.id ?? "N/A" },
     { label: "Nome:", children: data?.name ?? "N/A" },
     {
       label: "Categoria:",
-      children: data?.category ? CATEGORY_LABELS[data.category] : "N/A",
+      children: CATEGORIES.find((category) => category.value === data?.category)?.label ?? "N/A",
     },
     {
       label: "Status:",

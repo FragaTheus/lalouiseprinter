@@ -6,28 +6,28 @@ import br.com.matheusfragadev.lalouise.domain.sector.enums.Storage;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
+import java.time.Duration;
 import java.util.EnumMap;
 import java.util.Map;
 
 @Service
 public class ValidityCalculatorService {
 
-    private static final Map<Storage, Integer> FALLBACK = new EnumMap<>(Storage.class);
+    private static final Map<Storage, Duration> FALLBACK = new EnumMap<>(Storage.class);
 
-    private static final Map<Category, Map<Storage, Integer>> RULES = new EnumMap<>(Category.class);
+    private static final Map<Category, Map<Storage, Duration>> RULES = new EnumMap<>(Category.class);
 
     static {
-        FALLBACK.put(Storage.AMBIENT,      1);
-        FALLBACK.put(Storage.REFRIGERATED, 3);
-        FALLBACK.put(Storage.FROZEN,       10);
-        FALLBACK.put(Storage.DEEP_FROZEN,  30);
+        FALLBACK.put(Storage.AMBIENT,      Duration.ofDays(1));
+        FALLBACK.put(Storage.REFRIGERATED, Duration.ofDays(3));
+        FALLBACK.put(Storage.FROZEN,       Duration.ofDays(10));
+        FALLBACK.put(Storage.DEEP_FROZEN,  Duration.ofDays(30));
 
-        Map<Storage, Integer> dry = new EnumMap<>(Storage.class);
-        dry.put(Storage.AMBIENT, 30);
-        dry.put(Storage.REFRIGERATED, 60);
-        dry.put(Storage.FROZEN, 60);
-        dry.put(Storage.DEEP_FROZEN, 90);
+        Map<Storage, Duration> dry = new EnumMap<>(Storage.class);
+        dry.put(Storage.AMBIENT, Duration.ofDays(30));
+        dry.put(Storage.REFRIGERATED, Duration.ofDays(60));
+        dry.put(Storage.FROZEN, Duration.ofDays(60));
+        dry.put(Storage.DEEP_FROZEN, Duration.ofDays(90));
         RULES.put(Category.DRY, dry);
 
 //----- REGRAS ANTERIORES DESATIVADAS ATE RETORNO DE NOVOS PRAZOS DA CONSULTORA -----
@@ -61,23 +61,34 @@ public class ValidityCalculatorService {
     }
 
     public Instant calculate(Category category, Storage storage) {
+        return calculate(category, storage, Instant.now());
+    }
+
+    public Instant calculate(Category category, Storage storage, Instant reference) {
         if (category == null) {
             throw new ValidityCalculationException("Categoria do produto não pode ser nula.");
         }
         if (storage == null) {
             throw new ValidityCalculationException("Tipo de armazenamento não pode ser nulo.");
         }
+        if (reference == null) {
+            throw new ValidityCalculationException("Data de referência não pode ser nula.");
+        }
 
-        Map<Storage, Integer> categoryRules = RULES.getOrDefault(category, FALLBACK);
-        Integer days = categoryRules.getOrDefault(storage, FALLBACK.get(storage));
+        if (category == Category.SHARI || category == Category.SUSHI) {
+            return reference.plus(Duration.ofHours(8));
+        }
 
-        if (days == null) {
+        Map<Storage, Duration> categoryRules = RULES.getOrDefault(category, FALLBACK);
+        Duration validity = categoryRules.getOrDefault(storage, FALLBACK.get(storage));
+
+        if (validity == null) {
             throw new ValidityCalculationException(
                     "Não foi possível calcular a validade para categoria [%s] e armazenamento [%s]."
                             .formatted(category, storage)
             );
         }
 
-        return Instant.now().plus(days, ChronoUnit.DAYS);
+        return reference.plus(validity);
     }
 }

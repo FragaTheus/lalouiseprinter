@@ -4,6 +4,7 @@ import { useLabelInfo, STATUS_LABELS, STATUS_COLORS } from "../hook/use-label";
 import { useParams } from "next/navigation";
 import LabelInfoLayout from "../layout/label-info-layout";
 import { useUserStore } from "@/store/user-store";
+import { formatValidity } from "../format-validity";
 
 export default function LabelInfoWrapper() {
   const { user } = useUserStore();
@@ -24,7 +25,7 @@ export default function LabelInfoWrapper() {
     {
       label: "Validade:",
       children: data?.validateDate
-        ? new Date(data.validateDate).toLocaleDateString("pt-BR")
+        ? formatValidity(data.validateDate)
         : "N/A",
     },
     {

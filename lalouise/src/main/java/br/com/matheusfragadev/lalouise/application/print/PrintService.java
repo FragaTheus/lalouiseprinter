@@ -16,6 +16,8 @@ import br.com.matheusfragadev.lalouise.domain.label.entity.Label;
 import br.com.matheusfragadev.lalouise.domain.label.enums.Status;
 import br.com.matheusfragadev.lalouise.domain.label.exceptions.InvalidLabelStateException;
 import br.com.matheusfragadev.lalouise.domain.product.exception.ProductActiveException;
+import br.com.matheusfragadev.lalouise.domain.product.enums.Category;
+import br.com.matheusfragadev.lalouise.domain.sector.enums.Storage;
 import br.com.matheusfragadev.lalouise.domain.user.credentials.exception.InactiveResourceException;
 import br.com.matheusfragadev.lalouise.infra.context.restaurant.RestaurantContext;
 import br.com.matheusfragadev.lalouise.infra.context.sector.SectorContext;
@@ -24,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Slf4j
@@ -48,14 +51,18 @@ public class PrintService {
         var product = productService.getProduct(command.productId());
         if (!product.isActive()) throw new ProductActiveException("Não é possível imprimir etiqueta de um produto inativo.");
 
-        var validateDate = validityCalculatorService.calculate(product.getCategory(), command.storage());
+        var now = Instant.now();
+        var validateDate = validityCalculatorService.calculate(product.getCategory(), command.storage(), now);
 
         var label = new Label(
                 result.restaurant().getId(),
                 result.sector().getId(),
                 command.productId(),
                 command.userId(),
-                validateDate
+                validateDate,
+                command.storage(),
+                alertWindowHours(product.getCategory()),
+                now
         );
 
         Label savedLabel = labelService.save(label);
@@ -80,13 +87,28 @@ public class PrintService {
         var result = validateIfRestaurantAndSectorIsActive();
 
         var original = labelService.getLabel(command.currentLabelId());
+        ensureUsable(original);
 
         var product = productService.getProduct(original.getProductId());
-        var validateDate = validityCalculatorService.calculate(product.getCategory(), command.storage());
+        var now = Instant.now();
+        var originalStorage = original.getStorage();
+        var targetStorage = command.storage();
+        if (targetStorage == null) {
+            throw new IllegalArgumentException("Tipo de armazenamento não pode ser nulo.");
+        }
+        boolean changed = originalStorage != null && originalStorage != targetStorage;
+        boolean recalculate = changed && (!isShortLived(product.getCategory())
+                || targetStorage.level() > originalStorage.level());
+        var validateDate = recalculate
+                ? validityCalculatorService.calculate(product.getCategory(), targetStorage, now)
+                : original.getValidateDate();
+        var validityStartedAt = recalculate ? now
+                : original.getValidityStartedAt() != null ? original.getValidityStartedAt() : original.getCreatedAt();
 
         log.info("Reprinting label {} in sector {} by user {}", command.currentLabelId(), result.sector().getId(), command.userId());
 
-        var reprinted = labelService.save(original.reprint(result.sector().getId(), command.userId(), validateDate));
+        var reprinted = labelService.save(original.reprint(result.sector().getId(), command.userId(),
+                validateDate, targetStorage, alertWindowHours(product.getCategory()), validityStartedAt));
 
         var zplGenerateCommand = PrintMapper.toZplGenerateCommand(
                 reprinted,
@@ -104,9 +126,7 @@ public class PrintService {
     @Transactional
     public Label reprint(ReprintLabelCommand command){
         var label = labelService.getLabel(command.labelId());
-        if (label.getStatus().equals(Status.DISCARDED) || label.getStatus().equals(Status.EXPIRED)) {
-            throw new InvalidLabelStateException("Não é possível reimprimir uma etiqueta descartada ou vencida.");
-        }
+        ensureUsable(label);
         var restaurant = restaurantService.getRestaurant(RestaurantContext.get());
 
         if (!restaurant.isActive()) {
@@ -130,6 +150,21 @@ public class PrintService {
     }
 
     //Metodos auxiliares
+
+    private void ensureUsable(Label label) {
+        if (label.getStatus() == Status.DISCARDED || label.getStatus() == Status.EXPIRED
+                || !label.getValidateDate().isAfter(Instant.now())) {
+            throw new InvalidLabelStateException("Não é possível reimprimir ou transferir uma etiqueta descartada ou vencida.");
+        }
+    }
+
+    private boolean isShortLived(Category category) {
+        return category == Category.SHARI || category == Category.SUSHI;
+    }
+
+    private int alertWindowHours(Category category) {
+        return isShortLived(category) ? 1 : 72;
+    }
 
     private void sendToPrintJob(Integer copies, ZplGenerateCommand command, UUID restaurantId){
         var resolvedCopies = normalizeCopies(copies);
@@ -155,4 +190,3 @@ public class PrintService {
     }
 
 }
-

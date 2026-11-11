@@ -113,7 +113,7 @@ class ValidityCalculatorServiceTest {
     // --- Categorias sem regras específicas continuam usando o fallback ---
 
     @ParameterizedTest
-    @EnumSource(value = Category.class, names = "DRY", mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = Category.class, names = {"DRY", "SHARI", "SUSHI"}, mode = EnumSource.Mode.EXCLUDE)
     void shouldUseFallbackForCategoriesWithoutSpecificRules(Category category) {
         for (Storage storage : Storage.values()) {
             int days = switch (storage) {
@@ -126,6 +126,16 @@ class ValidityCalculatorServiceTest {
             Instant result = service.calculate(category, storage);
             Instant after = Instant.now();
             assertBetween(result, before.plus(days, ChronoUnit.DAYS), after.plus(days, ChronoUnit.DAYS));
+        }
+
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Category.class, names = {"SHARI", "SUSHI"})
+    void shouldUseEightHoursForEveryStorage(Category category) {
+        Instant reference = Instant.parse("2026-11-11T23:30:00Z");
+        for (Storage storage : Storage.values()) {
+            assertEquals(reference.plus(8, ChronoUnit.HOURS), service.calculate(category, storage, reference));
         }
     }
 

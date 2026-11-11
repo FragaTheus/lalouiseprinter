@@ -52,7 +52,7 @@ class MailMessageBuilderTest {
         Lot expiredLot = mock(Lot.class);
 
         when(expiringLabel.getLot()).thenReturn(expiringLot);
-        when(expiringLabel.getValidateDate()).thenReturn(Instant.now().plusSeconds(86400));
+        when(expiringLabel.getValidateDate()).thenReturn(Instant.parse("2026-11-12T02:30:00Z"));
         when(expiringLot.code()).thenReturn("LTEXP001");
 
         when(expiredLabel.getLot()).thenReturn(expiredLot);
@@ -65,6 +65,7 @@ class MailMessageBuilderTest {
 
         assertTrue(command.text().contains("LTEXP001"));
         assertTrue(command.text().contains("LTEXP002"));
+        assertTrue(command.text().contains("11/11/2026 23:30"));
     }
 
     @Test
@@ -90,5 +91,4 @@ class MailMessageBuilderTest {
         assertTrue(command.text().contains("Nenhum produto vencido"));
     }
 }
-
 

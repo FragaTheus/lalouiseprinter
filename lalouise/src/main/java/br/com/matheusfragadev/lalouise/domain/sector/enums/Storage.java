@@ -12,4 +12,13 @@ public enum Storage {
     DEEP_FROZEN("Hipercongelado");
 
     private final String label;
+
+    public int level() {
+        return switch (this) {
+            case AMBIENT -> 0;
+            case REFRIGERATED -> 1;
+            case FROZEN -> 2;
+            case DEEP_FROZEN -> 3;
+        };
+    }
 }

@@ -62,7 +62,7 @@ class LabelTest {
         Label label = new Label(restaurantId, sectorId, productId, userId, validateDate);
         Lot originalLot = label.getLot();
 
-        Label reprinted = label.reprint(newSectorId, newUserId, newValidateDate);
+        Label reprinted = label.reprint(newSectorId, newUserId, newValidateDate, null, null, null);
 
         assertAll(
                 () -> assertEquals(Status.DISCARDED, label.getStatus()),
@@ -77,4 +77,3 @@ class LabelTest {
         );
     }
 }
-

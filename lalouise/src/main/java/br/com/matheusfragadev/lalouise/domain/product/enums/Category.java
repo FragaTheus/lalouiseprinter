@@ -9,5 +9,7 @@ public enum Category {
     PASTA,
     SEASONINGS,
     OILS,
-    DRY
+    DRY,
+    SHARI,
+    SUSHI
 }
