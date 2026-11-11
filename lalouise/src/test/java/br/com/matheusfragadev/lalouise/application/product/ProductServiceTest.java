@@ -13,6 +13,8 @@ import br.com.matheusfragadev.lalouise.infra.context.restaurant.RestaurantContex
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -59,20 +61,21 @@ class ProductServiceTest {
         );
         verify(productRepository).save(any(Product.class));
     }
-    @Test
-    void shouldCreateChangeAndRetrieveDryProduct() {
+    @ParameterizedTest
+    @EnumSource(value = Category.class, names = {"DRY", "OILS"})
+    void shouldCreateChangeAndRetrieveProductWithCategory(Category category) {
         UUID productId = UUID.randomUUID();
         Restaurant restaurant = mock(Restaurant.class);
         when(restaurant.isActive()).thenReturn(true);
         when(restaurantService.getRestaurant(restaurantId)).thenReturn(restaurant);
         when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
-        Product created = service.createProduct("Produto Seco", Category.DRY);
-        assertEquals(Category.DRY, created.getCategory());
+        Product created = service.createProduct("Produto Teste", category);
+        assertEquals(category, created.getCategory());
 
         Product product = new Product(new ProductName("Outro Produto"), Category.PROTEIN, restaurantId);
         when(productRepository.findByIdAndRestaurantId(productId, restaurantId)).thenReturn(Optional.of(product));
-        assertEquals(Category.DRY, service.changeCategory(productId, Category.DRY).getCategory());
-        assertEquals(Category.DRY, service.getProduct(productId).getCategory());
+        assertEquals(category, service.changeCategory(productId, category).getCategory());
+        assertEquals(category, service.getProduct(productId).getCategory());
     }
     @Test
     void createProductShouldThrowWhenRestaurantIsInactive() {

@@ -13,6 +13,8 @@ import br.com.matheusfragadev.lalouise.infra.controller.product.utils.dto.reques
 import br.com.matheusfragadev.lalouise.infra.controller.product.utils.dto.response.ProductInfo;
 import br.com.matheusfragadev.lalouise.infra.controller.product.utils.dto.response.ProductSummary;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -102,26 +104,27 @@ class ProductControllerTest {
         assertEquals(id.toString(), response.getBody());
         verify(productService).createProduct("Frango Grelhado", Category.PROTEIN);
     }
-    @Test
-    void shouldCreateChangeAndReturnDryCategory() {
+    @ParameterizedTest
+    @EnumSource(value = Category.class, names = {"DRY", "OILS"})
+    void shouldCreateChangeAndReturnCategory(Category category) {
         UUID productId = UUID.randomUUID();
         UUID restaurantId = UUID.randomUUID();
         Instant now = Instant.parse("2026-05-15T10:15:30Z");
         Product product = mock(Product.class);
         when(product.getId()).thenReturn(productId);
         when(product.getName()).thenReturn(new ProductName("Produto Seco"));
-        when(product.getCategory()).thenReturn(Category.DRY);
+        when(product.getCategory()).thenReturn(category);
         when(product.isActive()).thenReturn(true);
         when(product.getRestaurantId()).thenReturn(restaurantId);
         when(product.getCreatedAt()).thenReturn(now);
         when(product.getUpdatedAt()).thenReturn(now);
-        when(productService.createProduct("Produto Seco", Category.DRY)).thenReturn(product);
-        when(productService.changeCategory(productId, Category.DRY)).thenReturn(product);
+        when(productService.createProduct("Produto Seco", category)).thenReturn(product);
+        when(productService.changeCategory(productId, category)).thenReturn(product);
         when(productService.getProduct(productId)).thenReturn(product);
 
-        assertEquals(HttpStatus.CREATED, controller.create(new CreateProductRequest("Produto Seco", Category.DRY)).getStatusCode());
-        assertEquals(HttpStatus.NO_CONTENT, controller.updateCategory(productId, new ChangeCategoryRequest(Category.DRY)).getStatusCode());
-        assertEquals(Category.DRY, controller.info(productId).getBody().category());
+        assertEquals(HttpStatus.CREATED, controller.create(new CreateProductRequest("Produto Seco", category)).getStatusCode());
+        assertEquals(HttpStatus.NO_CONTENT, controller.updateCategory(productId, new ChangeCategoryRequest(category)).getStatusCode());
+        assertEquals(category, controller.info(productId).getBody().category());
     }
     @Test
     void createShouldPropagateExceptionWhenNameAlreadyExists() {

@@ -131,6 +131,9 @@ calculada na emissão e na geração de etiqueta para uma nova localização; et
 já registradas e reimpressões comuns mantêm a validade existente. As demais
 categorias continuam utilizando as regras padrão.
 
+Óleos (`OILS`) utiliza a regra padrão: 1 dia em temperatura ambiente, 3 dias
+refrigerado, 10 dias congelado e 30 dias hipercongelado.
+
 ### Ciclo de Vida de uma Etiqueta
 
 ```

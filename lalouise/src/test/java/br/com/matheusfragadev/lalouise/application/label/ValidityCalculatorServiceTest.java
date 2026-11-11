@@ -110,11 +110,11 @@ class ValidityCalculatorServiceTest {
         assertBetween(result, before.plus(days, ChronoUnit.DAYS), after.plus(days, ChronoUnit.DAYS));
     }
 
-    // --- As categorias preexistentes continuam usando o fallback ---
+    // --- Categorias sem regras específicas continuam usando o fallback ---
 
     @ParameterizedTest
     @EnumSource(value = Category.class, names = "DRY", mode = EnumSource.Mode.EXCLUDE)
-    void shouldUseFallbackForExistingCategories(Category category) {
+    void shouldUseFallbackForCategoriesWithoutSpecificRules(Category category) {
         for (Storage storage : Storage.values()) {
             int days = switch (storage) {
                 case AMBIENT -> 1;

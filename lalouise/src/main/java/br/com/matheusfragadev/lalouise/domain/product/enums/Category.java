@@ -8,5 +8,6 @@ public enum Category {
     SAUCES,
     PASTA,
     SEASONINGS,
+    OILS,
     DRY
 }

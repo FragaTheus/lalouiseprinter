@@ -26,6 +26,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -69,26 +71,30 @@ class PrintServiceTest {
         SectorContext.clear();
     }
 
-    @Test
-    void printCalculatesDryValidity() {
-        setUpPrintDependencies();
+    @ParameterizedTest
+    @CsvSource({"DRY, AMBIENT, 30", "DRY, REFRIGERATED, 60", "DRY, FROZEN, 60", "DRY, DEEP_FROZEN, 90",
+            "OILS, AMBIENT, 1", "OILS, REFRIGERATED, 3", "OILS, FROZEN, 10", "OILS, DEEP_FROZEN, 30"})
+    void printCalculatesCategoryValidity(Category category, Storage storage, int days) {
+        setUpPrintDependencies(category);
         when(labelService.save(any(Label.class))).thenAnswer(invocation -> invocation.getArgument(0));
         Instant before = Instant.now();
-        Label label = service.print(new PrintLabelCommand(productId, userId, Storage.AMBIENT, 1));
-        assertValidity(label, before, Instant.now(), 30);
+        Label label = service.print(new PrintLabelCommand(productId, userId, storage, 1));
+        assertValidity(label, before, Instant.now(), days);
         verify(zplService).generate(argThat(command -> command.validateDate().equals(label.getValidateDate())), eq(1));
     }
 
-    @Test
-    void newLocationCalculatesDryValidityAndPreservesLot() {
-        setUpPrintDependencies();
+    @ParameterizedTest
+    @CsvSource({"DRY, AMBIENT, 30", "DRY, REFRIGERATED, 60", "DRY, FROZEN, 60", "DRY, DEEP_FROZEN, 90",
+            "OILS, AMBIENT, 1", "OILS, REFRIGERATED, 3", "OILS, FROZEN, 10", "OILS, DEEP_FROZEN, 30"})
+    void newLocationCalculatesValidityAndPreservesLot(Category category, Storage storage, int days) {
+        setUpPrintDependencies(category);
         Label original = new Label(restaurantId, sectorId, productId, userId, Instant.now().plus(1, ChronoUnit.DAYS));
         when(labelService.getLabel(labelId)).thenReturn(original);
         when(labelService.save(any(Label.class))).thenAnswer(invocation -> invocation.getArgument(0));
         Instant before = Instant.now();
         Label label = service.generateLabelForNewLocation(
-                new GeneraleLabelForNewLocationCommand(labelId, userId, Storage.DEEP_FROZEN, 1));
-        assertValidity(label, before, Instant.now(), 90);
+                new GeneraleLabelForNewLocationCommand(labelId, userId, storage, 1));
+        assertValidity(label, before, Instant.now(), days);
         assertEquals(original.getLot(), label.getLot());
         assertEquals(Status.DISCARDED, original.getStatus());
         verify(zplService).generate(argThat(command -> command.validateDate().equals(label.getValidateDate())), eq(1));
@@ -96,7 +102,7 @@ class PrintServiceTest {
 
     @Test
     void reprintKeepsExistingValidity() {
-        setUpPrintDependencies();
+        setUpPrintDependencies(Category.DRY);
         Instant existingDate = Instant.now().plus(5, ChronoUnit.DAYS);
         Label original = new Label(restaurantId, sectorId, productId, userId, existingDate);
         when(labelService.getLabel(labelId)).thenReturn(original);
@@ -107,7 +113,7 @@ class PrintServiceTest {
         verify(zplService).generate(argThat(command -> command.validateDate().equals(existingDate)), eq(1));
     }
 
-    private void setUpPrintDependencies() {
+    private void setUpPrintDependencies(Category category) {
         Restaurant restaurant = mock(Restaurant.class);
         Sector sector = mock(Sector.class);
         when(restaurantService.getRestaurant(restaurantId)).thenReturn(restaurant);
@@ -118,7 +124,7 @@ class PrintServiceTest {
         lenient().when(sector.getId()).thenReturn(sectorId);
         when(restaurant.getName()).thenReturn(new RestaurantName("Restaurante"));
         when(sector.getName()).thenReturn(new SectorName("Cozinha"));
-        Product product = new Product(new ProductName("Produto Seco"), Category.DRY, restaurantId);
+        Product product = new Product(new ProductName("Produto Teste"), category, restaurantId);
         when(productService.getProduct(productId)).thenReturn(product);
         when(userServiceRegistry.getUserName(userId)).thenReturn("Usuario");
         when(zplService.generate(any(ZplGenerateCommand.class), eq(1))).thenReturn("ZPL");
