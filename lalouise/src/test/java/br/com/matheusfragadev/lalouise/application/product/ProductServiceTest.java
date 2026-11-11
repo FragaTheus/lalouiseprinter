@@ -60,6 +60,21 @@ class ProductServiceTest {
         verify(productRepository).save(any(Product.class));
     }
     @Test
+    void shouldCreateChangeAndRetrieveDryProduct() {
+        UUID productId = UUID.randomUUID();
+        Restaurant restaurant = mock(Restaurant.class);
+        when(restaurant.isActive()).thenReturn(true);
+        when(restaurantService.getRestaurant(restaurantId)).thenReturn(restaurant);
+        when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
+        Product created = service.createProduct("Produto Seco", Category.DRY);
+        assertEquals(Category.DRY, created.getCategory());
+
+        Product product = new Product(new ProductName("Outro Produto"), Category.PROTEIN, restaurantId);
+        when(productRepository.findByIdAndRestaurantId(productId, restaurantId)).thenReturn(Optional.of(product));
+        assertEquals(Category.DRY, service.changeCategory(productId, Category.DRY).getCategory());
+        assertEquals(Category.DRY, service.getProduct(productId).getCategory());
+    }
+    @Test
     void createProductShouldThrowWhenRestaurantIsInactive() {
         Restaurant restaurant = mock(Restaurant.class);
         when(restaurant.isActive()).thenReturn(false);

@@ -7,5 +7,6 @@ public enum Category {
     GRAINS,
     SAUCES,
     PASTA,
-    SEASONINGS
+    SEASONINGS,
+    DRY
 }

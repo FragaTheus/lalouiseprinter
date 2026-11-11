@@ -17,6 +17,7 @@ const CATEGORIES = [
   { value: "SEASONINGS", label: "Temperos" },
   { value: "SAUCES", label: "Molhos" },
   { value: "OILS", label: "Óleos" },
+  { value: "DRY", label: "Secos" },
 ];
 
 interface CategorySelectProps {

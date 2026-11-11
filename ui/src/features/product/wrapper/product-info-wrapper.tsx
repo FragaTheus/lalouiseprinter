@@ -22,6 +22,7 @@ export default function ProductInfoWrapper() {
     SAUCES: "Molhos",
     OILS: "Óleos",
     PASTA: "Massas",
+    DRY: "Secos",
   };
 
   const items = [

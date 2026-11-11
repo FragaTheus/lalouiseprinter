@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -60,7 +61,7 @@ class ValidityCalculatorServiceTest {
         assertBetween(result, before.plus(30, ChronoUnit.DAYS), after.plus(30, ChronoUnit.DAYS));
     }
 
-    // --- Regras específicas comentadas no service: todas as categorias usam FALLBACK ---
+    // --- Regras específicas antigas continuam desativadas ---
     // Estes testes serão reativados com valores corretos quando a consultora retornar os novos prazos.
 
     @Test
@@ -99,15 +100,33 @@ class ValidityCalculatorServiceTest {
         assertBetween(result, before.plus(30, ChronoUnit.DAYS), after.plus(30, ChronoUnit.DAYS));
     }
 
-    // --- Fallback cobre todas as categorias (RULES vazio até retorno da consultora) ---
+    @ParameterizedTest
+    @CsvSource({"AMBIENT, 30", "REFRIGERATED, 60", "FROZEN, 60", "DEEP_FROZEN, 90"})
+    void shouldUseDryCategoryValidity(Storage storage, int days) {
+        Instant before = Instant.now();
+        Instant result = service.calculate(Category.DRY, storage);
+        Instant after = Instant.now();
+
+        assertBetween(result, before.plus(days, ChronoUnit.DAYS), after.plus(days, ChronoUnit.DAYS));
+    }
+
+    // --- As categorias preexistentes continuam usando o fallback ---
 
     @ParameterizedTest
-    @EnumSource(value = Category.class)
-    void shouldUseFallbackForAllCategoriesWhileRulesAreDisabled(Category category) {
-        assertDoesNotThrow(() -> service.calculate(category, Storage.AMBIENT));
-        assertDoesNotThrow(() -> service.calculate(category, Storage.REFRIGERATED));
-        assertDoesNotThrow(() -> service.calculate(category, Storage.FROZEN));
-        assertDoesNotThrow(() -> service.calculate(category, Storage.DEEP_FROZEN));
+    @EnumSource(value = Category.class, names = "DRY", mode = EnumSource.Mode.EXCLUDE)
+    void shouldUseFallbackForExistingCategories(Category category) {
+        for (Storage storage : Storage.values()) {
+            int days = switch (storage) {
+                case AMBIENT -> 1;
+                case REFRIGERATED -> 3;
+                case FROZEN -> 10;
+                case DEEP_FROZEN -> 30;
+            };
+            Instant before = Instant.now();
+            Instant result = service.calculate(category, storage);
+            Instant after = Instant.now();
+            assertBetween(result, before.plus(days, ChronoUnit.DAYS), after.plus(days, ChronoUnit.DAYS));
+        }
     }
 
     // --- Exceções por nulos ---

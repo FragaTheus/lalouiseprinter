@@ -23,7 +23,14 @@ public class ValidityCalculatorService {
         FALLBACK.put(Storage.FROZEN,       10);
         FALLBACK.put(Storage.DEEP_FROZEN,  30);
 
-//----- DEIXANDO SOMENTE FALLBACK EM FUNCIONAMENTO ATE RETORNO DE NOVOS PRAZOS DA CONSULTORA -----
+        Map<Storage, Integer> dry = new EnumMap<>(Storage.class);
+        dry.put(Storage.AMBIENT, 30);
+        dry.put(Storage.REFRIGERATED, 60);
+        dry.put(Storage.FROZEN, 60);
+        dry.put(Storage.DEEP_FROZEN, 90);
+        RULES.put(Category.DRY, dry);
+
+//----- REGRAS ANTERIORES DESATIVADAS ATE RETORNO DE NOVOS PRAZOS DA CONSULTORA -----
 //        Map<Storage, Integer> seafood = new EnumMap<>(Storage.class);
 //        seafood.put(Storage.AMBIENT,       1);
 //        seafood.put(Storage.REFRIGERATED,  2);

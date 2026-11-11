@@ -123,6 +123,14 @@ br.com.matheusfragadev.lalouise/
 | `Product`    | Produto cadastrado por restaurante com categoria e validade padrão |
 | `Label`      | Etiqueta emitida com lote, datas de fabricação/vencimento e status |
 
+### Validade da categoria Secos
+
+Produtos da categoria `DRY` (Secos) têm validade de 30 dias em temperatura ambiente,
+60 dias refrigerados, 60 dias congelados e 90 dias hipercongelados. A validade é
+calculada na emissão e na geração de etiqueta para uma nova localização; etiquetas
+já registradas e reimpressões comuns mantêm a validade existente. As demais
+categorias continuam utilizando as regras padrão.
+
 ### Ciclo de Vida de uma Etiqueta
 
 ```
