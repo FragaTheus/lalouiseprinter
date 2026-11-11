@@ -1,5 +1,6 @@
 package br.com.matheusfragadev.lalouise.application.restaurant;
 
+import br.com.matheusfragadev.lalouise.application.product.ProductCatalogSeeder;
 import br.com.matheusfragadev.lalouise.domain.restaurant.entity.Restaurant;
 import br.com.matheusfragadev.lalouise.domain.restaurant.exception.CnpjException;
 import br.com.matheusfragadev.lalouise.domain.restaurant.exception.RestaurantActiveException;
@@ -25,6 +26,7 @@ import java.util.UUID;
 public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
+    private final ProductCatalogSeeder productCatalogSeeder;
 
     @Transactional(readOnly = true)
     public Restaurant getRestaurant(UUID id) {
@@ -46,9 +48,10 @@ public class RestaurantService {
                 throw new CnpjException("CNPJ já cadastrado");
             }
             var restaurant = new Restaurant(new RestaurantName(name), cnpjVO);
-            restaurantRepository.save(restaurant);
-            log.info("Restaurante criado com ID: {}", restaurant.getId());
-            return restaurant;
+            var savedRestaurant = restaurantRepository.save(restaurant);
+            productCatalogSeeder.seed(savedRestaurant.getId());
+            log.info("Restaurante criado com ID: {}", savedRestaurant.getId());
+            return savedRestaurant;
         }
         catch (Exception e) {
             log.error("Erro ao criar restaurante: {}", e.getMessage());

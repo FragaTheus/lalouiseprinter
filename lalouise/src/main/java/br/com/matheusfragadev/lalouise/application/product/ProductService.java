@@ -52,9 +52,9 @@ public class ProductService {
     @Transactional
     public Product changeName(UUID targetId, String newProductName){
         var restaurantId = RestaurantContext.get();
-        verifyIfNameIsThemSameInRestaurantContext(newProductName, restaurantId);
-        var product = getProduct(targetId);
         var name = new ProductName(newProductName);
+        verifyIfNameIsThemSameInRestaurantContext(name.value(), restaurantId);
+        var product = getProduct(targetId);
         product.changeName(name);
         return productRepository.save(product);
     }
@@ -113,4 +113,3 @@ public class ProductService {
         }
     }
 }
-

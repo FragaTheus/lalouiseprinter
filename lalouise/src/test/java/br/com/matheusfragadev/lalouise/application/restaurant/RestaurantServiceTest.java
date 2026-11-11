@@ -1,5 +1,6 @@
 package br.com.matheusfragadev.lalouise.application.restaurant;
 
+import br.com.matheusfragadev.lalouise.application.product.ProductCatalogSeeder;
 import br.com.matheusfragadev.lalouise.domain.restaurant.entity.Restaurant;
 import br.com.matheusfragadev.lalouise.domain.restaurant.exception.CnpjException;
 import br.com.matheusfragadev.lalouise.domain.restaurant.exception.RestaurantActiveException;
@@ -29,6 +30,9 @@ class RestaurantServiceTest {
 
     @Mock
     private RestaurantRepository restaurantRepository;
+
+    @Mock
+    private ProductCatalogSeeder productCatalogSeeder;
 
     @InjectMocks
     private RestaurantService service;
@@ -87,18 +91,29 @@ class RestaurantServiceTest {
 
     // ── create — caminho feliz ────────────────────────────────────────────────
     @Test
-    void createShouldSaveAndReturnRestaurant() {
+    void createShouldSaveRestaurantAndSeedDefaultProducts() {
+        UUID restaurantId = UUID.randomUUID();
+        Restaurant savedRestaurant = mock(Restaurant.class);
+        when(savedRestaurant.getId()).thenReturn(restaurantId);
         when(restaurantRepository.existsByCnpjValue("11222333000181")).thenReturn(false);
+        when(restaurantRepository.save(any(Restaurant.class))).thenReturn(savedRestaurant);
+
         Restaurant result = service.create("La Louise", "11222333000181");
-        assertNotNull(result);
+        assertSame(savedRestaurant, result);
         verify(restaurantRepository).save(any(Restaurant.class));
+        verify(productCatalogSeeder).seed(restaurantId);
     }
 
     @Test
     void createShouldAcceptFormattedCnpj() {
+        Restaurant savedRestaurant = mock(Restaurant.class);
+        when(savedRestaurant.getId()).thenReturn(UUID.randomUUID());
         when(restaurantRepository.existsByCnpjValue("11222333000181")).thenReturn(false);
+        when(restaurantRepository.save(any(Restaurant.class))).thenReturn(savedRestaurant);
+
         assertDoesNotThrow(() -> service.create("La Louise", "11.222.333/0001-81"));
         verify(restaurantRepository).save(any(Restaurant.class));
+        verify(productCatalogSeeder).seed(savedRestaurant.getId());
     }
 
     // ── create — erros de negócio ─────────────────────────────────────────────
@@ -109,6 +124,7 @@ class RestaurantServiceTest {
                 () -> service.create("La Louise", "11222333000181"));
         assertEquals("CNPJ já cadastrado", ex.getMessage());
         verify(restaurantRepository, never()).save(any());
+        verifyNoInteractions(productCatalogSeeder);
     }
 
     @Test

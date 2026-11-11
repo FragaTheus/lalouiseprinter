@@ -8,13 +8,20 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, UUID> {
 
+    @Query("""
+    SELECT CASE WHEN COUNT(p) > 0 THEN true ELSE false END FROM Product p
+    WHERE TRIM(p.name.value) = :nameValue AND p.restaurantId = :restaurantId
+    """)
     boolean existsByNameValueAndRestaurantId(String nameValue, UUID restaurantId);
+
+    List<Product> findAllByRestaurantId(UUID restaurantId);
 
     Optional<Product> findByIdAndRestaurantId(UUID id, UUID restaurantId);
 

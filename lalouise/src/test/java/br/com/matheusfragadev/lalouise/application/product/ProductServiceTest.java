@@ -125,6 +125,20 @@ class ProductServiceTest {
         assertEquals("Já existe um produto com esse nome neste restaurante.", ex.getMessage());
         verify(productRepository, never()).findByIdAndRestaurantId(any(), any());
     }
+
+    @Test
+    void changeNameShouldTrimNameBeforeCheckingForDuplicates() {
+        UUID productId = UUID.randomUUID();
+        when(productRepository.existsByNameValueAndRestaurantId("Frango Assado", restaurantId)).thenReturn(true);
+
+        assertThrows(
+                ProductAlreadyExistsException.class,
+                () -> service.changeName(productId, "  Frango Assado  ")
+        );
+
+        verify(productRepository).existsByNameValueAndRestaurantId("Frango Assado", restaurantId);
+        verify(productRepository, never()).findByIdAndRestaurantId(any(), any());
+    }
     @Test
     void changeNameShouldThrowWhenProductNotFound() {
         UUID productId = UUID.randomUUID();
