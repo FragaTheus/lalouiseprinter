@@ -11,6 +11,7 @@ import br.com.matheusfragadev.lalouise.infra.controller.product.utils.dto.reques
 import br.com.matheusfragadev.lalouise.infra.controller.product.utils.dto.request.CreateProductRequest;
 import br.com.matheusfragadev.lalouise.infra.controller.product.utils.dto.request.ProductChangeNameRequest;
 import br.com.matheusfragadev.lalouise.infra.controller.product.utils.dto.response.ProductInfo;
+import br.com.matheusfragadev.lalouise.infra.controller.product.utils.dto.response.ProductLookup;
 import br.com.matheusfragadev.lalouise.infra.controller.product.utils.dto.response.ProductSummary;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -65,6 +66,17 @@ class ProductControllerTest {
         ResponseEntity<Page<ProductSummary>> response = controller.list("frango", true, pageable);
         assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(productService).getAll("frango", true, pageable);
+    }
+    @Test
+    void lookupShouldReturnFullListMapped() {
+        Product p = mock(Product.class);
+        UUID id = UUID.randomUUID();
+        when(p.getId()).thenReturn(id);
+        when(p.getName()).thenReturn(new ProductName("Frango Grelhado"));
+        when(productService.getAllActiveForLookup("fr")).thenReturn(List.of(p));
+        ResponseEntity<List<ProductLookup>> response = controller.lookup("fr");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(List.of(new ProductLookup(id, "Frango Grelhado")), response.getBody());
     }
     @Test
     void infoShouldReturn200WithMappedProductInfo() {

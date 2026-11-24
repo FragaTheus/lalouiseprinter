@@ -16,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -105,6 +106,12 @@ public class ProductService {
     public Page<Product> getAll(String term, Boolean active, Pageable pageable) {
         var restaurantId = RestaurantContext.get();
         return productRepository.findAllProducts(term, active, restaurantId, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Product> getAllActiveForLookup(String term) {
+        var restaurantId = RestaurantContext.get();
+        return productRepository.findAllActiveForLookup(term, restaurantId);
     }
 
     private void verifyIfNameIsThemSameInRestaurantContext(String nameValue, UUID restaurantId){

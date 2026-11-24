@@ -5,7 +5,7 @@ import { Field, FieldContent, FieldLabel } from "@/shared/components/ui/field";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import AppLookupModal from "@/shared/components/app/app-lookup-modal";
-import { useProductListInfinite } from "@/features/product/hook/use-product";
+import { useProductLookup } from "@/features/product/hook/use-product";
 import { useSectorListInfinite } from "@/features/sector/hook/use-sector";
 import { Input } from "@/shared/components/ui/input";
 import LabelStorageSelectWrapper from "./label-storage-select-wrapper";
@@ -21,12 +21,7 @@ export default function PrintLabelManagerWrapper() {
   const [productTerm, setProductTerm] = useState<string | undefined>(undefined);
   const [sectorTerm, setSectorTerm] = useState<string | undefined>(undefined);
 
-  const {
-    data: productData,
-    fetchNextPage: fetchNextProductPage,
-    hasNextPage: hasProductNextPage,
-    isFetchingNextPage: isFetchingProductNextPage,
-  } = useProductListInfinite(restaurantId, { term: productTerm, active: true });
+  const { data: productData } = useProductLookup(restaurantId, productTerm);
 
   const {
     data: sectorData,
@@ -35,12 +30,12 @@ export default function PrintLabelManagerWrapper() {
     isFetchingNextPage: isFetchingSectorNextPage,
   } = useSectorListInfinite(restaurantId, { term: sectorTerm, active: true });
 
-  const productOptions = productData?.pages.map((page) =>
-    page.content.map((product) => ({
-      restaurantId: product.id,
-      name: product.name,
+  const productOptions = productData && [
+    productData.map((product) => ({
+      restaurantId: product.lookupId,
+      name: product.lookupName,
     })),
-  );
+  ];
 
   const sectorOptions = sectorData?.pages.map((page) =>
     page.content.map((sector) => ({
@@ -61,9 +56,7 @@ export default function PrintLabelManagerWrapper() {
         placeholder="Selecione um produto"
         options={productOptions}
         onSearch={setProductTerm}
-        fetchNextPage={fetchNextProductPage}
-        hasNextPage={hasProductNextPage}
-        isFetchingNextPage={isFetchingProductNextPage}
+        fetchNextPage={() => {}}
       />
       <AppLookupModal
         label="Setor"

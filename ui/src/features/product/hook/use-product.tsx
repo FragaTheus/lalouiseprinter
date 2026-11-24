@@ -76,6 +76,24 @@ export const useProductListInfinite = (
   });
 };
 
+interface ProductLookup {
+  lookupId: string;
+  lookupName: string;
+}
+
+export const useProductLookup = (restaurantId: string, term?: string) => {
+  return useQuery({
+    queryKey: ["products", "lookup", restaurantId, term],
+    queryFn: async () => {
+      const response = await api.get<ProductLookup[]>(
+        `/api/v1/restaurants/${restaurantId}/products/lookup`,
+        { params: { term } },
+      );
+      return response.data;
+    },
+  });
+};
+
 interface ProductInfo {
   id: string;
   name: string;

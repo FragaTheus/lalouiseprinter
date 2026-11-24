@@ -37,4 +37,16 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
             @Param("restaurantId") UUID restaurantId,
             Pageable pageable
     );
+
+    @Query("""
+    SELECT p FROM Product p WHERE
+    (:term IS NULL OR LOWER(p.name.value) LIKE LOWER(CONCAT('%', CAST(:term AS String), '%')))
+    AND p.active = true
+    AND p.restaurantId = :restaurantId
+    ORDER BY LOWER(p.name.value)
+    """)
+    List<Product> findAllActiveForLookup(
+            @Param("term") String term,
+            @Param("restaurantId") UUID restaurantId
+    );
 }

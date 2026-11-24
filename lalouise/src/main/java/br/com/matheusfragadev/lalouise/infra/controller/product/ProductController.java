@@ -18,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -44,12 +45,9 @@ public class ProductController {
     }
 
     @GetMapping("/lookup")
-    public ResponseEntity<Page<ProductLookup>> lookup(
-            @RequestParam(required = false) String term,
-            @PageableDefault Pageable pageable
-    ) {
-        var products = productService.getAll(term, true, pageable);
-        return ResponseEntity.ok(products.map(ProductMapper::toLookup));
+    public ResponseEntity<List<ProductLookup>> lookup(@RequestParam(required = false) String term) {
+        var products = productService.getAllActiveForLookup(term);
+        return ResponseEntity.ok(products.stream().map(ProductMapper::toLookup).toList());
     }
 
     @PostMapping

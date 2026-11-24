@@ -239,4 +239,12 @@ class ProductServiceTest {
         assertSame(product, result.getContent().get(0));
         verify(productRepository).findAllProducts(null, null, restaurantId, pageable);
     }
+    @Test
+    void getAllActiveForLookupShouldReturnListFromRepository() {
+        Product product = mock(Product.class);
+        when(productRepository.findAllActiveForLookup("fr", restaurantId)).thenReturn(List.of(product));
+        List<Product> result = service.getAllActiveForLookup("fr");
+        assertEquals(1, result.size());
+        assertSame(product, result.get(0));
+    }
 }
