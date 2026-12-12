@@ -18,12 +18,14 @@ public class ValidityCalculatorService {
     private static final Map<Category, Map<Storage, Duration>> RULES = new EnumMap<>(Category.class);
 
     static {
+        FALLBACK.put(Storage.DRY,          Duration.ofDays(1));
         FALLBACK.put(Storage.AMBIENT,      Duration.ofDays(1));
         FALLBACK.put(Storage.REFRIGERATED, Duration.ofDays(3));
         FALLBACK.put(Storage.FROZEN,       Duration.ofDays(10));
         FALLBACK.put(Storage.DEEP_FROZEN,  Duration.ofDays(30));
 
         Map<Storage, Duration> dry = new EnumMap<>(Storage.class);
+        dry.put(Storage.DRY, Duration.ofDays(15));
         dry.put(Storage.AMBIENT, Duration.ofDays(30));
         dry.put(Storage.REFRIGERATED, Duration.ofDays(60));
         dry.put(Storage.FROZEN, Duration.ofDays(60));

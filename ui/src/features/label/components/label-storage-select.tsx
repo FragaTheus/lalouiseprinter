@@ -13,6 +13,7 @@ import { useSectorStorages } from "@/features/sector/hook/use-sector";
 import { AiOutlineLoading } from "react-icons/ai";
 
 const STORAGE_LABELS: Record<string, string> = {
+  DRY: "Seco",
   AMBIENT: "Ambiente",
   REFRIGERATED: "Refrigerado",
   FROZEN: "Congelado",

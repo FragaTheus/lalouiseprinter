@@ -101,7 +101,7 @@ class ValidityCalculatorServiceTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"AMBIENT, 30", "REFRIGERATED, 60", "FROZEN, 60", "DEEP_FROZEN, 90"})
+    @CsvSource({"DRY, 15", "AMBIENT, 30", "REFRIGERATED, 60", "FROZEN, 60", "DEEP_FROZEN, 90"})
     void shouldUseDryCategoryValidity(Storage storage, int days) {
         Instant before = Instant.now();
         Instant result = service.calculate(Category.DRY, storage);
@@ -117,7 +117,7 @@ class ValidityCalculatorServiceTest {
     void shouldUseFallbackForCategoriesWithoutSpecificRules(Category category) {
         for (Storage storage : Storage.values()) {
             int days = switch (storage) {
-                case AMBIENT -> 1;
+                case DRY, AMBIENT -> 1;
                 case REFRIGERATED -> 3;
                 case FROZEN -> 10;
                 case DEEP_FROZEN -> 30;

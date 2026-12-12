@@ -11,15 +11,17 @@ import { toast } from "sonner";
 
 // Mapeamento do enum Storage para exibição em português
 export const STORAGE_LABELS: Record<string, string> = {
+  DRY: "Seco",
   AMBIENT: "Ambiente",
   REFRIGERATED: "Refrigerado",
   FROZEN: "Congelado",
   DEEP_FROZEN: "Ultra-congelado",
 };
 
-export type StorageType = "AMBIENT" | "REFRIGERATED" | "FROZEN" | "DEEP_FROZEN";
+export type StorageType = "DRY" | "AMBIENT" | "REFRIGERATED" | "FROZEN" | "DEEP_FROZEN";
 
 export const STORAGE_OPTIONS: { value: StorageType; label: string }[] = [
+  { value: "DRY", label: "Seco" },
   { value: "AMBIENT", label: "Ambiente" },
   { value: "REFRIGERATED", label: "Refrigerado" },
   { value: "FROZEN", label: "Congelado" },
