@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum Storage {
+    DRY("Seco"),
     AMBIENT("Ambiente"),
     REFRIGERATED("Refrigerado"),
     FROZEN("Congelado"),
@@ -15,7 +16,7 @@ public enum Storage {
 
     public int level() {
         return switch (this) {
-            case AMBIENT -> 0;
+            case DRY, AMBIENT -> 0;
             case REFRIGERATED -> 1;
             case FROZEN -> 2;
             case DEEP_FROZEN -> 3;

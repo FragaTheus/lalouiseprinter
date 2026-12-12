@@ -11,6 +11,7 @@ import { toast } from "sonner";
 
 export type LabelStatus = "ACTIVE" | "EXPIRING" | "EXPIRED" | "DISCARDED";
 export type LabelStorageType =
+  | "DRY"
   | "AMBIENT"
   | "REFRIGERATED"
   | "FROZEN"
