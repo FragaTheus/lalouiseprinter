@@ -13,19 +13,20 @@ import java.util.Map;
 @Service
 public class ValidityCalculatorService {
 
+    private static final Duration DRY_STORAGE_VALIDITY = Duration.ofDays(15);
+
     private static final Map<Storage, Duration> FALLBACK = new EnumMap<>(Storage.class);
 
     private static final Map<Category, Map<Storage, Duration>> RULES = new EnumMap<>(Category.class);
 
     static {
-        FALLBACK.put(Storage.DRY,          Duration.ofDays(1));
+        FALLBACK.put(Storage.DRY,          DRY_STORAGE_VALIDITY);
         FALLBACK.put(Storage.AMBIENT,      Duration.ofDays(1));
         FALLBACK.put(Storage.REFRIGERATED, Duration.ofDays(3));
         FALLBACK.put(Storage.FROZEN,       Duration.ofDays(10));
         FALLBACK.put(Storage.DEEP_FROZEN,  Duration.ofDays(30));
 
         Map<Storage, Duration> dry = new EnumMap<>(Storage.class);
-        dry.put(Storage.DRY, Duration.ofDays(15));
         dry.put(Storage.AMBIENT, Duration.ofDays(30));
         dry.put(Storage.REFRIGERATED, Duration.ofDays(60));
         dry.put(Storage.FROZEN, Duration.ofDays(60));
@@ -75,6 +76,10 @@ public class ValidityCalculatorService {
         }
         if (reference == null) {
             throw new ValidityCalculationException("Data de referência não pode ser nula.");
+        }
+
+        if (storage == Storage.DRY) {
+            return reference.plus(DRY_STORAGE_VALIDITY);
         }
 
         if (category == Category.SHARI || category == Category.SUSHI) {

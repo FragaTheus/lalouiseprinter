@@ -97,7 +97,7 @@ public class PrintService {
             throw new IllegalArgumentException("Tipo de armazenamento não pode ser nulo.");
         }
         boolean changed = originalStorage != null && originalStorage != targetStorage;
-        boolean recalculate = changed && (!isShortLived(product.getCategory())
+        boolean recalculate = changed && (!isShortLived(product.getCategory()) || targetStorage == Storage.DRY
                 || targetStorage.level() > originalStorage.level());
         var validateDate = recalculate
                 ? validityCalculatorService.calculate(product.getCategory(), targetStorage, now)
