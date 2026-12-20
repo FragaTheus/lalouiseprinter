@@ -101,7 +101,7 @@ class ValidityCalculatorServiceTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"DRY, 15", "AMBIENT, 30", "REFRIGERATED, 60", "FROZEN, 60", "DEEP_FROZEN, 90"})
+    @CsvSource({"AMBIENT, 30", "REFRIGERATED, 60", "FROZEN, 60", "DEEP_FROZEN, 90"})
     void shouldUseDryCategoryValidity(Storage storage, int days) {
         Instant before = Instant.now();
         Instant result = service.calculate(Category.DRY, storage);
@@ -117,7 +117,8 @@ class ValidityCalculatorServiceTest {
     void shouldUseFallbackForCategoriesWithoutSpecificRules(Category category) {
         for (Storage storage : Storage.values()) {
             int days = switch (storage) {
-                case DRY, AMBIENT -> 1;
+                case DRY -> 15;
+                case AMBIENT -> 1;
                 case REFRIGERATED -> 3;
                 case FROZEN -> 10;
                 case DEEP_FROZEN -> 30;
@@ -131,10 +132,18 @@ class ValidityCalculatorServiceTest {
     }
 
     @ParameterizedTest
+    @EnumSource(Category.class)
+    void shouldUseFifteenDaysInDryStorageForEveryCategory(Category category) {
+        Instant reference = Instant.parse("2026-11-11T23:30:00Z");
+        assertEquals(reference.plus(15, ChronoUnit.DAYS), service.calculate(category, Storage.DRY, reference));
+    }
+
+    @ParameterizedTest
     @EnumSource(value = Category.class, names = {"SHARI", "SUSHI"})
-    void shouldUseEightHoursForEveryStorage(Category category) {
+    void shouldUseEightHoursForEveryStorageExceptDry(Category category) {
         Instant reference = Instant.parse("2026-11-11T23:30:00Z");
         for (Storage storage : Storage.values()) {
+            if (storage == Storage.DRY) continue;
             assertEquals(reference.plus(8, ChronoUnit.HOURS), service.calculate(category, storage, reference));
         }
     }
